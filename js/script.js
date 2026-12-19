@@ -83,6 +83,7 @@ const tags=a=>`<div class="tags">${a.map(t=>`<span class="tag">${esc(t)}</span>`
 const todo='<span class="todo">Details coming soon.</span>';
 const sec=(h,v)=>`<h4>${h}</h4><p>${v?esc(v):todo}</p>`;
 const ext=(u,t)=>u?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:"";
+const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* nav */
 const nav=[["home","Home"],["about","About"],["skills","Skills"],["aws","AWS"],["experience","Experience"],["projects","Projects"],["education","Education"],["contact","Contact"]];
@@ -114,8 +115,8 @@ $("#ci").innerHTML=[["Email",D.email,"mailto:"+D.email],["LinkedIn","View profil
  .filter(c=>c[1]).map(c=>`<div><small class="contact-label">${c[0]}</small><br>${c[2]?`<a href="${esc(c[2])}" target="_blank" rel="noopener noreferrer">${esc(c[1])}</a>`:esc(c[1])}</div>`).join("");
 
 /* typing */
-(()=>{const el=$("#typed");const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
- if(rm){el.textContent=D.roles[0];return}
+(()=>{const el=$("#typed");
+ if(reduceMotion){el.textContent=D.roles[0];return}
  let r=0,i=0,del=false;
  (function t(){const w=D.roles[r];el.textContent=w.slice(0,i);
   if(!del&&i===w.length){del=true;return setTimeout(t,1400)}
@@ -125,7 +126,7 @@ $("#ci").innerHTML=[["Email",D.email,"mailto:"+D.email],["LinkedIn","View profil
 /* about + stats */
 $("#aboutTxt").innerHTML=D.summary.map(p=>`<p>${esc(p)}</p>`).join("");
 $("#stats").innerHTML=D.stats.map(s=>`<div class="stat"><b data-n="${s.v}" data-s="${s.s||""}">0</b><small>${esc(s.l)}</small></div>`).join("");
-const count=el=>{const n=+el.dataset.n,s=el.dataset.s;let c=0;const st=Math.max(1,Math.ceil(n/40));
+const count=el=>{const n=+el.dataset.n,s=el.dataset.s;if(reduceMotion){el.textContent=n+s;return}let c=0;const st=Math.max(1,Math.ceil(n/40));
  const iv=setInterval(()=>{c=Math.min(n,c+st);el.textContent=c+(c===n?s:"");if(c===n)clearInterval(iv)},30)};
 
 /* skills */
@@ -145,8 +146,10 @@ if(D.certs.length){$("#certifications").classList.remove("hide");
 /* projects + filter */
 const cats=["All",...new Set(D.projects.map(p=>p.cat))];
 $("#filters").innerHTML=cats.map((c,i)=>`<button class="btn sm" aria-pressed="${i===0}" data-cat="${c}">${c}</button>`).join("");
+let rio;
 function drawProj(c="All"){
- $("#projGrid").innerHTML=D.projects.filter(p=>c==="All"||p.cat===c).map(p=>`<article class="card proj"><div class="date">${esc(p.cat)}${p.when?" · "+esc(p.when):""}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p>${tags(p.tech)}<div class="row"><button class="btn sm p" data-proj="${p.id}">View details</button>${ext(p.github||D.github,p.github?"GitHub":"GitHub profile")}${p.demo?ext(p.demo,"Live demo"):'<span class="link-placeholder">Live demo not provided</span>'}</div></article>`).join("")}
+ $("#projGrid").innerHTML=D.projects.filter(p=>c==="All"||p.cat===c).map(p=>`<article class="card proj rv"><div class="date">${esc(p.cat)}${p.when?" · "+esc(p.when):""}</div><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p>${tags(p.tech)}<div class="row"><button class="btn sm p" data-proj="${p.id}">View details</button>${ext(p.github||D.github,p.github?"GitHub":"GitHub profile")}${p.demo?ext(p.demo,"Live demo"):'<span class="link-placeholder">Live demo not provided</span>'}</div></article>`).join("");
+ if(rio)$$(".rv:not(.in)").forEach(el=>rio.observe(el))}
 drawProj();
 $("#filters").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;
  $$("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawProj(b.dataset.cat)};
@@ -203,7 +206,10 @@ const sectionObserver=new IntersectionObserver(es=>es.forEach(e=>{
  if(e.isIntersecting)links.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))
 }),{rootMargin:"-45% 0px -50% 0px"});
 $$("main section").forEach(s=>sectionObserver.observe(s));
-const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target)}}),{threshold:.1});
-$$(".rv").forEach(el=>rio.observe(el));
+if(reduceMotion)$$(".rv").forEach(el=>el.classList.add("in"));
+else{
+ rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target)}}),{threshold:.1});
+ $$(".rv:not(.in)").forEach(el=>rio.observe(el));
+}
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$("#stats b").forEach(count);cio.disconnect()}}),{threshold:.4});
 cio.observe($("#stats"));
