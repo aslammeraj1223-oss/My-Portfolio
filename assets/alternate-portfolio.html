@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Merajul Islam - Full-Stack MERN and DevOps Engineer" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <title>Merajul Islam | Full-Stack &amp; DevOps Engineer</title>
   <style>
     :root {
@@ -319,7 +320,7 @@
     });
 
     document.getElementById("contact-form").addEventListener("submit", (event) => {
-      event.preventEvent();
+      event.preventDefault();
 
       const form = event.currentTarget;
       const status = document.getElementById("form-status");
